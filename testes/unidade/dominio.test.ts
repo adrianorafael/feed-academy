@@ -10,7 +10,7 @@ import { filtrar, lerFiltros, ordenar, type Item } from '@/lib/dominio/catalogo'
 import { camposDesconhecidos, Layout, lerCodigo, mostrarCodigo, preencher } from '@/lib/dominio/certificado';
 import { celula, linhaCsv } from '@/lib/dominio/csv';
 import { filtrosDe, relatorioDe, RELATORIOS, valorDe } from '@/lib/dominio/relatorios';
-import { nota } from '@/lib/formatos';
+import { nota, momentoDaPlanilha } from '@/lib/formatos';
 import { montarCsp } from '@/lib/seguranca/csp';
 import { emPartes } from '@/lib/partes';
 import { chaveDoIp, ipDoCliente } from '@/lib/seguranca/ip';
@@ -93,6 +93,7 @@ describe('relatórios', () => {
   });
   it('todo detalhe aponta para relatório que aceita o filtro', () => { for (const r of Object.values(RELATORIOS)) if ('detalhe' in r) expect(relatorioDe(r.detalhe.tipo)?.filtros).toContain(r.detalhe.filtro); });
   it('resposta em partes chega inteira', async () => { const b = crypto.getRandomValues(new Uint8Array(60_000)); const g = new Uint8Array(600_000).map((_, i) => b[i % b.length]!); expect(new Uint8Array(await new Response(emPartes(g)).arrayBuffer())).toEqual(g); });
+  it('CSV leva data e hora que a planilha entende', () => expect(valorDe({ m: '2026-12-25T20:05:00Z' }, { chave: 'm', titulo: '', formato: 'momento' }, momentoDaPlanilha)).toBe('25/12/2026 17:05'));
   it('CSV leva o texto da tela', () => expect(valorDe({ s: 'concluida_fora' }, { chave: 's', titulo: '', formato: 'prazo' }, String)).toMatch(/fora do prazo/i));
 });
 describe('campos', () => {

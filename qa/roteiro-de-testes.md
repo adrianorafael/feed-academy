@@ -37,30 +37,35 @@ Os vídeos dependem de uma conta do Cloudflare Stream. Tenha à mão o link de u
 | RF-050, 051 | `npm test`, `test:telas` |
 | RF-052 a 055 | `test:integration`, `test:telas` |
 
-`test:telas` confere ainda console, CSP e rolagem lateral em todas as telas.
+`test:telas` confere ainda console, CSP e rolagem lateral em todas as telas, regras WCAG 2.2 A e AA com o axe em claro e escuro, e estas situações:
+
+| Caso | O que confere |
+| --- | --- |
+| CT-03 | Curso e avaliação inteiros só com o teclado, com o foco visível |
+| CT-07 | Certificado emitido não muda com o curso nem com o layout |
+| CT-09 | A segunda aba avisa que outra pessoa gravou antes |
+| CT-10 | Fechar com mudança por salvar pergunta antes |
+| CT-11 | Nada passa da tela em 200% e 400% de zoom |
+| CT-12 | Endereço trocado responde como inexistente |
+| CT-13 | PDF de 40 MB entra, imagem de 6 MB é recusada |
+| CT-14 | Curso inativado some do catálogo e volta ao ser publicado |
 
 ## À mão
+
+O que depende de serviço de fora, de aparelho ou de olho humano.
 
 | Caso | Faça | Espere |
 | --- | --- | --- |
 | CT-01 | Como `rafael`, crie uma página com o link de um vídeo real do Stream. Abra como `marina` | O vídeo toca nas duas telas, em tela cheia também |
 | CT-02 | No preview, peça a recuperação de senha de uma conta sua | O e-mail chega em português e o link abre o preview |
-| CT-03 | Como `marina`, faça "Proteção de dados no dia a dia" inteiro só com o teclado | Dá para concluir e enviar a avaliação. O foco sempre aparece |
-| CT-04 | Repita CT-03 num iPhone e num Android | Nada fica cortado. O PDF e o certificado abrem e baixam |
+| CT-04 | Faça um curso inteiro num iPhone e num Android | Nada fica cortado. O PDF e o certificado abrem e baixam |
 | CT-05 | Com leitor de tela, responda à avaliação | Enunciado, tipo de resposta e resultado são lidos |
-| CT-06 | Como `helena`, ponha fundo, logo e assinatura de verdade num certificado | O PDF sai como a prévia, sem texto por cima de outro |
-| CT-07 | Mude o layout e o título do curso. Abra o certificado de `bruno` | Continua como foi emitido |
-| CT-08 | Exporte cada relatório e abra no Excel | Acentos certos, uma coluna por campo, números somáveis |
-| CT-09 | Edite a mesma página em duas abas e grave nas duas | A segunda avisa que outra pessoa gravou antes |
-| CT-10 | Feche a aba com mudança por salvar em conteúdo, avaliação e certificado | O navegador pergunta antes |
-| CT-11 | Aumente o zoom para 200% e 400% no curso e na avaliação | Nada some nem fica por cima |
-| CT-12 | Como `marina`, troque números nos endereços: cursos, certificados, `/administracao`, `/producao` | Sempre "Não encontramos esta página" |
-| CT-13 | Envie um PDF de 40 MB e uma imagem de 6 MB | O PDF entra, com o andamento. A imagem é recusada com o motivo |
-| CT-14 | Inative um curso da trilha "Primeira semana" | Some do catálogo. Quem não o concluiu deixa de precisar dele na trilha |
+| CT-06 | Como `helena`, ponha o fundo, o logo e a assinatura da empresa num certificado | O PDF sai como a prévia e agrada a quem assina |
+| CT-08 | Exporte cada relatório e abra no Excel | Acentos certos, uma coluna por campo, números somáveis. No LibreOffice já foi conferido |
 
 ## Defeitos
 
-Achados e corrigidos antes da entrega. Todos têm teste automático, menos o DEF-005, medido à parte.
+Achados e corrigidos antes da entrega. Todos têm teste automático, menos o DEF-004 e o DEF-005, medidos à parte.
 
 | ID | Severidade | O que era |
 | --- | --- | --- |
@@ -69,10 +74,12 @@ Achados e corrigidos antes da entrega. Todos têm teste automático, menos o DEF
 | DEF-003 | Alta | Telas com paginação quebravam no navegador |
 | DEF-004 | Média | A exportação grande demoraria mais de um minuto e passaria do limite da Vercel |
 | DEF-005 | Baixa | A página pulava quando a imagem carregava |
+| DEF-006 | Alta | A prévia do certificado sumia depois da primeira mudança |
+| DEF-007 | Baixa | Data e hora no CSV saíam como texto |
 
 ## Execução
 
 | Data | Quem | Resultado |
 | --- | --- | --- |
 | 2026-12-25 | Automação, no ambiente local | Ver o [relatório de segurança](../docs/seguranca/2026-12-25-0.1.0.md) |
-| | | Por executar no preview: CT-01 a CT-14 |
+| | | Por executar no preview: CT-01, 02, 04, 05, 06 e 08 |

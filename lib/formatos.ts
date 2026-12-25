@@ -16,3 +16,5 @@ export const horas = (n: number) => `${n.toLocaleString('pt-BR', { maximumFracti
 /** Nota com uma casa, sempre para baixo: 69,96 não aparece como 70 para quem não passou. */
 export const nota = (n: number) => `${(Math.floor(n * 10 + 1e-9) / 10).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 export const porcento = (n: number | null | undefined) => (n === null || n === undefined ? 'sem dados' : `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`);
+/** Sem o "às": assim o Excel entende como data e ordena. */
+export const momentoDaPlanilha = (v: string) => { const d = new Date(v); return `${dia.format(d)} ${hora.format(d)}`; };

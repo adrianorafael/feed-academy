@@ -33,4 +33,6 @@ Next.js 16.5: a documentação certa é a do pacote, em `node_modules/next/dist/
 - A API do Supabase devolve no máximo mil linhas. Use `todos`, ou `exportar_relatorio` para relatório.
 - Resposta acima de 4,5 MB na Vercel precisa sair em partes: `emPartes`.
 - `loading.tsx` faz a página inexistente responder 200. Teste pelo texto, não pelo código.
+- No pdf.js, documento sem `worker` próprio encerra o leitor compartilhado ao fechar. Passe o nosso, como em `leitor-pdf.tsx`.
+- O app aceita 10 entradas por conta a cada 15 minutos. Nos testes de tela, use `entrar`, que reaproveita a sessão.
 - O TipTap embute folha de estilo: `injectCSS: false`.

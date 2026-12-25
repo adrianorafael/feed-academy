@@ -2,6 +2,23 @@
 
 Segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Corrigido
+
+- A prévia do certificado parava de aparecer depois da primeira mudança. Ao fechar um PDF, o leitor de todos caía junto.
+- Data e hora no CSV saíam como texto. Agora a planilha ordena.
+
+### Adicionado
+
+- Testes de acessibilidade em claro e escuro, e de situações de borda: teclado, zoom, duas abas e arquivo grande.
+
+### Dependências
+
+| Pacote | Para quê |
+| --- | --- |
+| `axe-core` (só desenvolvimento) | Conferir acessibilidade nos testes |
+
 ## [0.1.0] - 2026-12-25
 
 ### Adicionado

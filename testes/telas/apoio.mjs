@@ -23,14 +23,24 @@ export async function pagina(contexto, nome) {
   p.on('response', (r) => { if (r.status() >= 500) falha(`${nome}: ${r.status()} em ${r.url()}`); });
   return p;
 }
-export async function entrar(navegador, pessoa, tela = 'largo') {
-  const c = await navegador.newContext({ viewport: TELAS[tela], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', acceptDownloads: true });
-  const p = await pagina(c, pessoa);
+const sessoes = new Map();
+async function abrirSessao(navegador, pessoa) {
+  const c = await navegador.newContext(), p = await pagina(c, pessoa);
   await p.goto(`${BASE}/entrar`);
   await p.getByLabel('E-mail').fill(`${pessoa}@example.com`);
   await p.getByLabel('Senha', { exact: true }).fill(senha);
   await p.getByRole('button', { name: 'Entrar' }).click();
   await p.waitForURL((u) => u.pathname !== '/entrar');
+  const estado = await c.storageState();
+  await c.close();
+  return estado;
+}
+/** Cada pessoa entra uma vez por roteiro: o app aceita 10 entradas por conta a cada 15 minutos. */
+export async function entrar(navegador, pessoa, tela = 'largo') {
+  if (!sessoes.has(pessoa)) sessoes.set(pessoa, abrirSessao(navegador, pessoa));
+  const c = await navegador.newContext({ viewport: TELAS[tela], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', acceptDownloads: true, storageState: await sessoes.get(pessoa) });
+  const p = await pagina(c, pessoa);
+  await p.goto(BASE, { waitUntil: 'networkidle' });
   return p;
 }
 /** Nada pode passar da largura da tela. */

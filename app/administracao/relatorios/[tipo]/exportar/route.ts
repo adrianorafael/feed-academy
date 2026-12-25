@@ -1,7 +1,7 @@
 import { BOM, linhaCsv } from '@/lib/dominio/csv';
 import { filtrosDe, relatorioDe, valorDe, type Linha } from '@/lib/dominio/relatorios';
 import { ok } from '@/lib/erros';
-import { hoje, quandoHora } from '@/lib/formatos';
+import { hoje, momentoDaPlanilha } from '@/lib/formatos';
 import { emPartes } from '@/lib/partes';
 import { lerSessao } from '@/lib/sessao';
 
@@ -14,6 +14,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ tipo
   const f = filtrosDe(r, Object.fromEntries(new URL(request.url).searchParams));
   // Lê tudo antes de responder: um erro no meio não vira arquivo cortado que parece completo.
   const linhas = ok(await s.db.rpc('exportar_relatorio', { p_funcao: r.funcao, f })) as Linha[];
-  const csv = BOM + linhaCsv(r.colunas.map((c) => c.titulo)) + linhas.map((l) => linhaCsv(r.colunas.map((c) => valorDe(l, c, quandoHora)))).join('');
+  const csv = BOM + linhaCsv(r.colunas.map((c) => c.titulo)) + linhas.map((l) => linhaCsv(r.colunas.map((c) => valorDe(l, c, momentoDaPlanilha)))).join('');
   return new Response(emPartes(new TextEncoder().encode(csv)), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="feed-academy-${tipo}-${hoje()}.csv"`, 'cache-control': 'private, no-store' } });
 }

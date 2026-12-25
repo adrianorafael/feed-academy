@@ -1,17 +1,18 @@
 'use client';
 /** PDF desenhado na própria página, também no celular, onde o navegador não mostra PDF embutido. */
-import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist';
+import type { PDFDocumentProxy, PDFDocumentLoadingTask, PDFWorker, RenderTask } from 'pdfjs-dist';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { plural } from '@/lib/formatos';
 import { Botao, Icone } from './ui';
 
 type Fonte = { url: string; dados?: undefined } | { url?: undefined; dados: Uint8Array };
-let pronto: Promise<typeof import('pdfjs-dist')> | null = null;
+let pronto: Promise<{ pdfjs: typeof import('pdfjs-dist'); worker: PDFWorker }> | null = null;
 /** Só baixa o pdf.js quando há PDF na página. A versão `legacy` atende navegador de celular mais antigo. */
 const carregar = () => (pronto ??= import('pdfjs-dist/legacy/build/pdf.mjs').then((m) => {
   const pdfjs = m as unknown as typeof import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL('pdfjs-dist/legacy/build/pdf.worker.mjs', import.meta.url), { type: 'module' });
-  return pdfjs;
+  // O leitor é nosso e vai em cada pedido. Se fosse do documento, fechar um derrubaria os outros e a prévia seguinte.
+  const worker = pdfjs.PDFWorker.create({ port: new Worker(new URL('pdfjs-dist/legacy/build/pdf.worker.mjs', import.meta.url), { type: 'module' }) });
+  return { pdfjs, worker };
 }).catch((e: unknown) => { pronto = null; throw e; }));
 
 export function LeitorPdf({ titulo, deitado, url, dados }: { titulo: string; deitado?: boolean } & Fonte) {
@@ -25,9 +26,9 @@ export function LeitorPdf({ titulo, deitado, url, dados }: { titulo: string; dei
     let tarefa: PDFDocumentLoadingTask | undefined;
     void (async () => {
       try {
-        const pdfjs = await carregar();
+        const { pdfjs, worker } = await carregar();
         if (!vale) return;
-        tarefa = pdfjs.getDocument({ ...(url ? { url } : { data: dados!.slice() }), cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/pdfjs/standard_fonts/', wasmUrl: '/pdfjs/wasm/', iccUrl: '/pdfjs/iccs/', enableXfa: false });
+        tarefa = pdfjs.getDocument({ worker, ...(url ? { url } : { data: dados!.slice() }), cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/pdfjs/standard_fonts/', wasmUrl: '/pdfjs/wasm/', iccUrl: '/pdfjs/iccs/', enableXfa: false });
         const d = await tarefa.promise;
         if (vale) { setDoc(d); setFalhou(false); }
       } catch { if (vale) setFalhou(true); }

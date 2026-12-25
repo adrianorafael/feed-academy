@@ -15,7 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run testes/unidade",
     "test:integration": "vitest run testes/integracao --no-file-parallelism",
-    "test:telas": "node testes/telas/percurso.mjs",
+    "test:telas": "node --env-file=.env.local testes/telas/visita.mjs && node --env-file=.env.local testes/telas/percurso.mjs",
     "db:migrate": "supabase db push",
     "db:reset:local": "supabase db reset",
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",

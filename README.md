@@ -38,12 +38,12 @@ Abra http://localhost:3000. Os e-mails de recuperação caem em http://127.0.0.1
 | --- | --- |
 | `npm test` | Regras puras, segurança e geração do PDF |
 | `npm run test:integration` | Permissões e jornada contra o Supabase local |
-| `npm run test:telas` | Todas as telas em 1280 e 360 px e as jornadas dos três perfis |
+| `npm run test:telas` | Abre todas as telas em 1280 e 360 px e percorre as jornadas dos três perfis |
 | `npm run lint`, `npm run typecheck` | Código e tipos |
 | `npm run scan` | Segredo, SQL montado à mão, linguagem e documentação |
 | `npm run db:reset:local` | Recria o banco local. Apaga tudo que há nele |
 
-`test:telas` pede o servidor no ar (`npm run build && npm start`), os exemplos recém-criados e o Playwright com Chromium.
+`test:telas` pede o servidor no ar (`npm run build && npm start`), os exemplos recém-criados e o Playwright com Chromium. `BASE_URL` muda o endereço testado e `FOTOS` guarda imagens numa pasta.
 
 ## Documentação
 

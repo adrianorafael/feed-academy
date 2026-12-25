@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Spec** | `0001-feed-academy` |
-| **Status** | 🟡 aguardando aprovação |
+| **Status** | 🟢 aprovada |
 | **Data** | 2026-12-25 |
 | **Versão alvo** | 0.1.0 |
 | **Stack** | Next.js 16.5 (App Router), React 19.3, Tailwind 4.3, Supabase (Postgres, Auth, Storage), na Vercel |
@@ -99,11 +99,11 @@ Uma migração inicial. RLS em todas as tabelas, no mesmo arquivo que as cria.
 | --- | --- |
 | Pessoas | `perfis`, `papeis_usuario` |
 | Catálogo | `categorias` (`pai_id`), `cursos`, `curso_categorias`, `curso_produtores`, `trilhas`, `trilha_cursos` (ordem), `trilha_categorias` |
-| Conteúdo | `conteudos` (ordem), `blocos` (ordem, tipo, dados validados por tipo), `arquivos` |
-| Avaliação | `avaliacoes`, `questoes`, `alternativas`, `tentativas` (cópia da avaliação e respostas), `tentativas_extras` |
+| Conteúdo | `conteudos` (ordem, `blocos` em JSON validado por tipo), `arquivos` |
+| Avaliação | `avaliacoes` (`questoes` em JSON), `tentativas` (cópia da avaliação e respostas), `tentativas_extras` |
 | Jornada | `matriculas`, `matriculas_trilha`, `atribuicoes`, `conteudos_concluidos` |
 | Certificado | `layouts_certificado`, `certificados` (cópia do layout e dos dados, código único) |
-| Apoio | `filtros_salvos`, `auditoria`, `eventos_limite` |
+| Apoio | `filtros_salvos`, `auditoria`, `privado.eventos_limite` |
 
 - **Leitura** por RLS. **Escrita com regra** (concluir, enviar avaliação, conceder, atribuir, emitir) só por função no banco, numa transação, que confere o perfil e registra em `auditoria`.
 - A alternativa correta não é legível pelo Aluno em nenhum caminho. A correção acontece no banco.
@@ -116,8 +116,8 @@ Uma migração inicial. RLS em todas as tabelas, no mesmo arquivo que as cria.
 | Área | Rotas |
 | --- | --- |
 | Públicas | `/entrar`, `/recuperar-acesso`, `/redefinir-senha`, `/validar-certificado`, `/validar-certificado/[codigo]`, `/politica-de-privacidade` |
-| Aluno | `/` (catálogo), `/meu-aprendizado`, `/cursos/[id]`, `/cursos/[id]/conteudos/[ordem]`, `/cursos/[id]/avaliacao`, `/trilhas/[id]`, `/certificados/[id]` e `/certificados/[id]/pdf` |
-| Produtor | `/meus-cursos`, `/meus-cursos/[id]/conteudos`, `/meus-cursos/[id]/avaliacao`, `/meus-cursos/[id]/pre-visualizar` |
+| Aluno | `/` (catálogo), `/meu-aprendizado`, `/cursos/[id]`, `/cursos/[id]/conteudos/[conteudo]`, `/cursos/[id]/avaliacao`, `/trilhas/[id]`, `/certificados/[id]` e `/certificados/[id]/pdf` |
+| Produtor | `/producao`, `/producao/cursos/[id]`, `/producao/cursos/[id]/conteudos/[conteudo]`, `/producao/cursos/[id]/avaliacao`, `/producao/cursos/[id]/pre-visualizar` |
 | Administrador | `/administracao`, `/administracao/usuarios`, `/administracao/categorias`, `/administracao/cursos`, `/administracao/cursos/[id]/certificado`, `/administracao/trilhas`, `/administracao/atribuicoes`, `/administracao/relatorios/[tipo]` e `/exportar` |
 | Conta | `/minha-conta`, `/trocar-senha` |
 
@@ -125,13 +125,13 @@ Quem não é Aluno entra direto no painel do seu perfil. Quem acumula perfis alt
 
 ## 7. Regras de negócio
 
-As marcadas com ❓ estão na seção 13.
+As marcadas com ✅ foram decididas na aprovação, seção 13.
 
 - **RN-01** Curso inativo some do catálogo; quem já está matriculado continua e pode concluir.
-- **RN-02** ❓ A ordem das páginas e a dos cursos da trilha é sugerida, não obrigatória. Só a avaliação é travada.
-- **RN-03** ❓ Só o Administrador muda dados e situação do curso. O Produtor cuida de conteúdo e avaliação.
+- **RN-02** ✅ A ordem das páginas e a dos cursos da trilha é sugerida, não obrigatória. Só a avaliação é travada.
+- **RN-03** ✅ Só o Administrador muda dados e situação do curso. O Produtor cuida de conteúdo e avaliação.
 - **RN-04** Trilha só é publicada com ao menos um curso e todos publicados.
-- **RN-05** ❓ Curso inativado depois sai da conta da trilha para quem ainda não o concluiu. Trilha sem nenhum outro curso exigível não conclui sozinha.
+- **RN-05** ✅ Curso inativado depois sai da conta da trilha para quem ainda não o concluiu. Trilha sem nenhum outro curso exigível não conclui sozinha.
 - **RN-06** Curso acrescentado a uma trilha matricula quem ainda não a concluiu. Quem concluiu continua concluído.
 - **RN-07** Atribuir a quem já tem matrícula acrescenta atribuição e prazo, e mantém o progresso. Atribuir curso já concluído não o reabre.
 - **RN-08** Cancelar a atribuição mantém o acesso se a pessoa se matriculou antes por conta própria. Sem isso, o item sai de "Meu aprendizado" e o progresso fica guardado; nova matrícula o retoma.
@@ -141,9 +141,9 @@ As marcadas com ❓ estão na seção 13.
 - **RN-12** Se a avaliação surge depois da conclusão, a conclusão vale e não há certificado retroativo.
 - **RN-13** Sem layout próprio, o curso usa o layout padrão do Feed Academy.
 - **RN-14** Nota é pontos obtidos sobre o total, comparada sem arredondar e exibida com até uma casa decimal.
-- **RN-15** Avaliação só libera com ao menos uma questão e soma de pontos maior que zero. Questão única tem exatamente uma correta; múltipla, duas ou mais.
+- **RN-15** A avaliação tem de 1 a 200 questões, cada uma com pontos acima de zero. Questão única tem exatamente uma correta; múltipla, duas ou mais.
 - **RN-16** Mudar o layout, o curso ou o nome da pessoa não muda certificado emitido.
-- **RN-17** ❓ A conta nasce com senha provisória, mostrada uma vez ao Administrador e trocada no primeiro acesso.
+- **RN-17** ✅ A conta nasce com senha provisória, mostrada uma vez ao Administrador e trocada no primeiro acesso.
 
 ## 7b. Linguagem
 
@@ -217,7 +217,7 @@ RF-040  DADO um certificado emitido
 | CT-SEC-001 a CT-SEC-020 | Cada tabela lida e gravada por anônimo, Aluno A contra B, Produtor alheio e desativado; gabarito; envio simultâneo acima do limite | RLS |
 | CT-UI-001 a CT-UI-020 | Jornadas dos três perfis, celular em 360 px, teclado, temas, estados vazios e de erro | Playwright |
 
-A numeração final fica em `qa/roteiro-de-testes.md`.
+O que cada comando cobre, e o que se confere à mão, fica em `qa/roteiro-de-testes.md`.
 
 ## 11. Entrega
 
@@ -235,21 +235,34 @@ Documentos: README, CHANGELOG, `AGENTS.md`, `docs/` (arquitetura, banco, design 
 | Plano Free: dois projetos ativos por pessoa e arquivo de até 50 MB | supabase.com/docs, páginas de cobrança e de limites de arquivo | 2026-12-25 |
 | O player do Stream é um iframe em `customer-<código>.cloudflarestream.com/<id>/iframe`; o vídeo aceita `allowedOrigins` e `requireSignedURLs` | developers.cloudflare.com/stream/viewing-videos | 2026-12-25 |
 
-## 13. Questões em aberto
+## 13. Questões
 
-1. **Ordem (RN-02).** Livre ou obrigatória, nas páginas e nos cursos da trilha? *Proposta: livre.*
-2. **Vídeo (RF-014).** Colar o link de um vídeo já enviado ao Stream, ou enviar o arquivo por dentro do Feed Academy? *Proposta: colar o link, com o vídeo restrito ao domínio do app em `allowedOrigins`.* Enviar por dentro exige token da API do Cloudflare.
-3. **Publicação (RN-03).** O Produtor pode publicar o curso dele? *Proposta: não.*
-4. **Curso inativado dentro de trilha (RN-05).** Deixa de ser exigido? *Proposta: sim.*
-5. **Primeiro acesso (RN-17).** Senha provisória entregue pelo Administrador? *Proposta: sim, porque e-mail de convite está fora do escopo.*
-6. **Infraestrutura.** Qual projeto do Supabase e qual provedor SMTP?
-7. **Repositório.** Está público, e a skill pede privado (R2).
+Decididas na aprovação:
+
+1. **Ordem (RN-02).** Livre. Só a avaliação é travada.
+2. **Vídeo (RF-014).** Cola-se o link de um vídeo que já está no Cloudflare Stream.
+3. **Publicação (RN-03).** Só o Administrador publica.
+4. **Curso inativado dentro de trilha (RN-05).** Deixa de ser exigido.
+5. **Primeiro acesso (RN-17).** Senha provisória entregue pelo Administrador.
+6. **Repositório.** Continua público. É exceção à R2 da skill, aceita pela pessoa.
+
+Em aberto, e necessárias só para publicar:
+
+7. **Infraestrutura.** Qual projeto do Supabase e qual provedor SMTP?
 8. **Revisor humano (N3)** e quem executa o QA no preview.
 
 ## Aprovação
 
 | | |
 | --- | --- |
-| **Aprovada em** | |
-| **Por** | |
-| **Alterações pedidas** | |
+| **Aprovada em** | 2026-12-25 |
+| **Por** | Responsável pelo repositório |
+| **Alterações pedidas** | Nenhuma. As propostas foram aceitas, e o repositório continua público |
+
+### Ajustes de desenho durante a construção
+
+Nenhum muda requisito.
+
+- Blocos e questões ficam em JSON dentro do conteúdo e da avaliação: são sempre lidos e gravados juntos, com controle de versão.
+- As rotas do Produtor são `/producao`, porque o Administrador usa as mesmas.
+- A sessão é conferida no banco a cada leitura: sair, trocar a senha e desativar valem na hora, mesmo com token no prazo.
